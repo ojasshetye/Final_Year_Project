@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>CleanWatch AI · Illegal Dumping Detection System</title>
+    <meta
+      name="description"
+      content="AI-assisted surveillance console for detecting suspected illegal waste dumping from annotated dataset playback and municipal monitoring feeds."
+    />
+    <meta property="og:title" content="CleanWatch AI · Illegal Dumping Detection System" />
+    <meta
+      property="og:description"
+      content="AI-assisted surveillance console for detecting suspected illegal waste dumping from annotated dataset playback and municipal monitoring feeds."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.5 27.5 7v9.2C27.5 23.4 22.5 27.6 16 29.5 9.5 27.6 4.5 23.4 4.5 16.2V7z' fill='%230284C7'/%3E%3Cpath d='M16 8.8c4.6 1.4 6.9 4.6 6.9 8.9-4.6 0-8.2-2.4-9.2-6.6' fill='%2310B981'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('cleanwatch.theme');
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-content">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "CleanWatch AI",
+  "description": "AI-assisted surveillance console for detecting suspected illegal waste dumping from annotated dataset playback and municipal monitoring feeds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
