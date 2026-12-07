@@ -14,6 +14,7 @@ import {
   filterDatasetVideosBySection,
   filterIncidents,
   markAlertsReadForIncident,
+  resolveActiveWarningIncident,
 } from './analytics';
 import {
   buildCsvString,
@@ -406,6 +407,19 @@ test('frame-stepping helpers clamp within video duration and format tenths', () 
   assert.equal(stepFrameTimestamp(0.02, -FRAME_STEP_SECONDS, 8.64), 0);
   assert.equal(formatPreciseVideoTime(6.24), '00:06.2');
   assert.equal(formatPreciseVideoTime(65.0), '01:05.0');
+});
+
+test('resolveActiveWarningIncident hides warning popup once incident is reviewed', () => {
+  const pending = makeIncident({ id: 'CW-261207-101', reviewStatus: 'pending' });
+  const activity = makeIncident({ id: 'CW-261207-101', reviewStatus: 'under_review' });
+  const resolved = makeIncident({ id: 'CW-261207-101', reviewStatus: 'resolved' });
+  const falsePos = makeIncident({ id: 'CW-261207-101', reviewStatus: 'false_positive' });
+
+  assert.equal(resolveActiveWarningIncident('CW-261207-101', [pending])?.id, 'CW-261207-101');
+  assert.equal(resolveActiveWarningIncident('CW-261207-101', [activity]), null);
+  assert.equal(resolveActiveWarningIncident('CW-261207-101', [resolved]), null);
+  assert.equal(resolveActiveWarningIncident('CW-261207-101', [falsePos]), null);
+  assert.equal(resolveActiveWarningIncident(null, [pending]), null);
 });
 
 

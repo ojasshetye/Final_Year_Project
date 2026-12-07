@@ -318,3 +318,12 @@ export function computeLocationStats(
     };
   });
 }
+
+export function resolveActiveWarningIncident(
+  activeWarningIncidentId: string | null,
+  incidents: ReadonlyArray<Incident>,
+): Incident | null {
+  if (!activeWarningIncidentId) return null;
+  const found = incidents.find((i) => i.id === activeWarningIncidentId);
+  return found && found.reviewStatus === 'pending' ? found : null;
+}

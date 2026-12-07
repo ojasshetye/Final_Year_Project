@@ -276,8 +276,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
             ? [evt.incident, ...state.incidents]
             : state.incidents.map((i) => (i.id === evt.incident.id ? evt.incident : i));
         const shouldClearBanner =
-          state.activeWarningIncidentId === evt.incident.id &&
-          (evt.incident.reviewStatus === 'resolved' || evt.incident.reviewStatus === 'false_positive');
+          state.activeWarningIncidentId === evt.incident.id && evt.incident.reviewStatus !== 'pending';
         const nextAlerts =
           evt.incident.reviewStatus !== 'pending'
             ? markAlertsReadForIncident(
@@ -919,10 +918,13 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       if (triggeredRef.current.has(video.id)) return;
       triggeredRef.current.add(video.id);
 
-      const { incident, alert, evTime } = createDatasetIncidentRecord(video, currentTimeSec, videoEl);
+      const { incident, alert, evTime } = createDatasetIncidentRecord(video, currentTimeSec, videoEl, {
+        reviewStatus: 'pending',
+        reviewNote: '',
+      });
 
       api.addDatasetIncident(incident, alert);
-      void updateDatasetVideo(video.id, { linkedIncidentId: incident.id });
+      void updateDatasetVideo(video.id, { linkedIncidentId: incident.id, reviewStatus: 'pending' });
       dispatch({ type: 'DATASET_INCIDENT', payload: { incident, alert, videoId: video.id } });
       dispatch({ type: 'ANNOUNCE', payload: `Illegal Dumping Detected – Warning System Triggered. ${incident.id}` });
 
@@ -1023,6 +1025,16 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
           reviewNote: payload.reviewNote.trim(),
           reviewedBy: reviewer,
         });
+        if (payload.reviewStatus !== 'pending') {
+          cwAudio.stop();
+          const activeInc = state.activeWarningIncidentId
+            ? incidentsRef.current.find((i) => i.id === state.activeWarningIncidentId)
+            : undefined;
+          if (activeInc && (activeInc.id === existingIncident.id || activeInc.datasetVideoId === videoId)) {
+            dispatch({ type: 'DISMISS_WARNING_BANNER' });
+            dispatch({ type: 'WARNING_STANDBY' });
+          }
+        }
         dispatch({ type: 'EVENT', payload: { type: 'incident.updated', incident: updated } });
         toast.push({
           variant: 'success',
@@ -1052,13 +1064,23 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         );
         api.addDatasetIncident(incident, alert);
         await updateDatasetVideo(videoId, { ...videoPatch, linkedIncidentId: incident.id });
+        if (payload.reviewStatus !== 'pending') {
+          cwAudio.stop();
+          const activeInc = state.activeWarningIncidentId
+            ? incidentsRef.current.find((i) => i.id === state.activeWarningIncidentId)
+            : undefined;
+          if (activeInc && activeInc.datasetVideoId === videoId) {
+            dispatch({ type: 'DISMISS_WARNING_BANNER' });
+            dispatch({ type: 'WARNING_STANDBY' });
+          }
+        }
         dispatch({
           type: 'DATASET_INCIDENT',
           payload: {
             incident,
             alert,
             videoId,
-            activateBanner: !isSilentReview && payload.reviewStatus !== 'resolved',
+            activateBanner: !isSilentReview && payload.reviewStatus === 'pending',
           },
         });
         toast.push({
@@ -1076,7 +1098,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         description: sectionMsg,
       });
     },
-    [createDatasetIncidentRecord, state.datasetVideos, toast, updateDatasetVideo],
+    [createDatasetIncidentRecord, state.activeWarningIncidentId, state.datasetVideos, toast, updateDatasetVideo],
   );
 
   const applyRealisticDemoPreset = useCallback(
@@ -1179,6 +1201,9 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         reviewedBy: sessionRef.current?.admin.name,
         reviewedByAdminId: sessionRef.current?.admin.adminId,
       });
+      if (updated.reviewStatus !== 'pending') {
+        cwAudio.stop();
+      }
       dispatch({ type: 'EVENT', payload: { type: 'incident.updated', incident: updated } });
       return updated;
     },

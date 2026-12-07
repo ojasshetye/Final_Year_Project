@@ -21,7 +21,11 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../context/AppStoreContext';
 import type { DatasetCategory, DatasetVideo, ReviewSection } from '../types';
-import { computeVideoSectionCounts, filterDatasetVideosBySection } from '../utils/analytics';
+import {
+  computeVideoSectionCounts,
+  filterDatasetVideosBySection,
+  resolveActiveWarningIncident,
+} from '../utils/analytics';
 import { cwAudio } from '../utils/audio';
 import {
   categoryLabel,
@@ -94,7 +98,7 @@ export function LiveMonitoringPage() {
   );
 
   const activeWarningIncident = useMemo(
-    () => (activeWarningIncidentId ? incidents.find((i) => i.id === activeWarningIncidentId) : null),
+    () => resolveActiveWarningIncident(activeWarningIncidentId, incidents),
     [activeWarningIncidentId, incidents],
   );
 

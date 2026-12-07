@@ -22,6 +22,7 @@ import {
   DATE_RANGES,
   filterIncidentsByRange,
   rangeStartDate,
+  resolveActiveWarningIncident,
 } from '../utils/analytics';
 import {
   categoryLabel,
@@ -258,7 +259,7 @@ export function DashboardPage() {
   const now = new Date();
 
   const activeWarningIncident = useMemo(
-    () => (activeWarningIncidentId ? incidents.find((i) => i.id === activeWarningIncidentId) : null),
+    () => resolveActiveWarningIncident(activeWarningIncidentId, incidents),
     [activeWarningIncidentId, incidents],
   );
   const rangeIncidents = useMemo(() => filterIncidentsByRange(incidents, range, now), [incidents, range]);
